@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.lucasjosino.on_audio_query"
-    compileSdk = 36
+    compileSdk = 37
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
