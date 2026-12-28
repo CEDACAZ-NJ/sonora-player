@@ -12,6 +12,8 @@ pluginManagement {
 
     repositories {
         google()
+        // Mirror oficial de Google para Maven Central (evita HTTP 429 en GitHub Actions)
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         mavenCentral()
         gradlePluginPortal()
     }

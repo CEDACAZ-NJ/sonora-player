@@ -21,6 +21,31 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      - name: Configurar mirror de Maven Central (evita HTTP 429 en CI)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def mirrorUri = java.net.URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+          def patchRepos = { repos ->
+              repos.all { repo ->
+                  if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                      def u = repo.url.toString()
+                      if (u.startsWith("https://repo.maven.apache.org/maven2") || u.startsWith("https://repo1.maven.org/maven2")) {
+                          repo.url = mirrorUri
+                      }
+                  }
+              }
+          }
+          beforeSettings { settings ->
+              patchRepos(settings.pluginManagement.repositories)
+              patchRepos(settings.dependencyResolutionManagement.repositories)
+          }
+          allprojects {
+              patchRepos(buildscript.repositories)
+              patchRepos(repositories)
+          }
+          EOF
+
       - name: Instalar Flutter (canal estable)
         uses: subosito/flutter-action@v2
         with:
@@ -40,7 +65,16 @@ jobs:
         run: flutter test
 
       - name: Compilar APK Release
-        run: flutter build apk --release
+        run: |
+          for attempt in 1 2 3; do
+            echo "Intento de compilación $attempt/3..."
+            if flutter build apk --release; then
+              exit 0
+            fi
+            echo "Fallo temporal en intento $attempt; reintentando en 15s..."
+            sleep 15
+          done
+          exit 1
 
       - name: Subir APK como Artifact descargable
         uses: actions/upload-artifact@v4
