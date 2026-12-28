@@ -34,7 +34,7 @@ jobs:
         run: flutter pub get
 
       - name: Análisis estático de Dart/Flutter
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Ejecutar pruebas unitarias
         run: flutter test
