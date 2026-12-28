@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+import 'now_playing_style.dart';
+
 enum FolderFilterMode {
   exclude,
   include,
@@ -14,6 +17,11 @@ class ScanSettings {
     required this.hideShortAudios,
     required this.minDurationSeconds,
     required this.themeMode,
+    required this.palette,
+    required this.useDynamicSystemColor,
+    required this.artworkDynamicColorsEnabled,
+    required this.nowPlayingStyle,
+    required this.crossfadeSeconds,
   });
 
   static const List<String> supportedFormats = [
@@ -25,6 +33,8 @@ class ScanSettings {
     'aac',
   ];
 
+  static const int maxCrossfadeSeconds = 14;
+
   final Set<String> allowedFormats;
   final FolderFilterMode folderFilterMode;
   final Set<String> selectedFolders;
@@ -32,6 +42,11 @@ class ScanSettings {
   final bool hideShortAudios;
   final int minDurationSeconds;
   final ThemeMode themeMode;
+  final SonoraPalette palette;
+  final bool useDynamicSystemColor;
+  final bool artworkDynamicColorsEnabled;
+  final NowPlayingStyle nowPlayingStyle;
+  final int crossfadeSeconds;
 
   factory ScanSettings.defaults() {
     return ScanSettings(
@@ -42,6 +57,11 @@ class ScanSettings {
       hideShortAudios: true,
       minDurationSeconds: 30,
       themeMode: ThemeMode.system,
+      palette: SonoraPalette.sonoraBase,
+      useDynamicSystemColor: false,
+      artworkDynamicColorsEnabled: true,
+      nowPlayingStyle: NowPlayingStyle.classic,
+      crossfadeSeconds: 0,
     );
   }
 
@@ -53,6 +73,11 @@ class ScanSettings {
     bool? hideShortAudios,
     int? minDurationSeconds,
     ThemeMode? themeMode,
+    SonoraPalette? palette,
+    bool? useDynamicSystemColor,
+    bool? artworkDynamicColorsEnabled,
+    NowPlayingStyle? nowPlayingStyle,
+    int? crossfadeSeconds,
   }) {
     return ScanSettings(
       allowedFormats: allowedFormats ?? this.allowedFormats,
@@ -62,6 +87,13 @@ class ScanSettings {
       hideShortAudios: hideShortAudios ?? this.hideShortAudios,
       minDurationSeconds: minDurationSeconds ?? this.minDurationSeconds,
       themeMode: themeMode ?? this.themeMode,
+      palette: palette ?? this.palette,
+      useDynamicSystemColor:
+          useDynamicSystemColor ?? this.useDynamicSystemColor,
+      artworkDynamicColorsEnabled:
+          artworkDynamicColorsEnabled ?? this.artworkDynamicColorsEnabled,
+      nowPlayingStyle: nowPlayingStyle ?? this.nowPlayingStyle,
+      crossfadeSeconds: crossfadeSeconds ?? this.crossfadeSeconds,
     );
   }
 }

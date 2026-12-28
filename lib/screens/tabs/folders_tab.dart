@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/music_folder.dart';
+import '../../services/artwork_cache_service.dart';
 import '../../services/audio_controller.dart';
+import '../../services/lyrics_service.dart';
 import '../../services/settings_service.dart';
+import '../../theme/app_theme.dart';
 import '../collection_tracks_screen.dart';
 
 class FoldersTab extends StatelessWidget {
@@ -13,16 +15,20 @@ class FoldersTab extends StatelessWidget {
     required this.folders,
     required this.audioController,
     required this.settingsService,
+    required this.artworkCacheService,
+    required this.lyricsService,
   });
 
   final List<MusicFolder> folders;
   final AudioController audioController;
   final SettingsService settingsService;
+  final ArtworkCacheService artworkCacheService;
+  final LyricsService lyricsService;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = SonoraThemeExtension.of(context);
 
     if (folders.isEmpty) {
       return Center(
@@ -34,7 +40,7 @@ class FoldersTab extends StatelessWidget {
               Icon(
                 Icons.folder_off_outlined,
                 size: 52,
-                color: theme.colorScheme.onSurfaceVariant,
+                color: tokens.textSecondary,
               ),
               const SizedBox(height: 12),
               Text(
@@ -60,7 +66,7 @@ class FoldersTab extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Material(
-            color: isDark ? SonoraColors.darkCard : SonoraColors.lightCard,
+            color: tokens.surfaceCard,
             borderRadius: BorderRadius.circular(18),
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
@@ -73,6 +79,8 @@ class FoldersTab extends StatelessWidget {
                       tracksProvider: () => folder.tracks,
                       audioController: audioController,
                       settingsService: settingsService,
+                      artworkCacheService: artworkCacheService,
+                      lyricsService: lyricsService,
                       fallbackIcon: Icons.folder_rounded,
                     ),
                   ),
@@ -86,12 +94,12 @@ class FoldersTab extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: SonoraColors.accent.withValues(alpha: 0.14),
+                        color: tokens.accentSoft,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.folder_rounded,
-                        color: SonoraColors.accent,
+                        color: theme.colorScheme.primary,
                         size: 26,
                       ),
                     ),
@@ -123,13 +131,15 @@ class FoldersTab extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? SonoraColors.darkSurfaceVariant
-                            : SonoraColors.lightSurfaceVariant,
+                        color: tokens.surfacePill,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        Formatters.pluralize(folder.trackCount, 'pista', 'pistas'),
+                        Formatters.pluralize(
+                          folder.trackCount,
+                          'pista',
+                          'pistas',
+                        ),
                         style: theme.textTheme.labelMedium,
                       ),
                     ),

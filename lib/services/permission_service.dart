@@ -27,6 +27,18 @@ class PermissionService {
     return _cachedSdkInt!;
   }
 
+  /// Obtiene el color de acento Material You (Android 12+) o `null` si no está disponible.
+  Future<Color?> getSystemAccentColor() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final argb = await _deviceChannel.invokeMethod<int>('getSystemAccentColor');
+      if (argb == null) return null;
+      return Color(argb);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<Permission> _audioPermissionForDevice() async {
     final sdk = await getAndroidSdkInt();
     // Android 13 (API 33) y superior usa READ_MEDIA_AUDIO;
@@ -49,9 +61,6 @@ class PermissionService {
     final audioStatus = await audioPermission.request();
 
     if (audioStatus.isGranted || audioStatus.isLimited) {
-      // En Android 13+ solicitamos también permiso de notificaciones para los
-      // controles de pantalla de bloqueo / barra de notificaciones sin bloquear
-      // el acceso a la biblioteca si el usuario decide rechazarlo.
       if (sdk >= 33) {
         final notifStatus = await Permission.notification.status;
         if (notifStatus.isDenied) {

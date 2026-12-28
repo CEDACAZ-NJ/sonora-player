@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
 import '../models/track.dart';
 import '../services/audio_controller.dart';
 import '../services/settings_service.dart';
+import '../theme/app_theme.dart';
 import 'playlist_sheets.dart';
 import 'track_artwork.dart';
 
@@ -31,20 +31,19 @@ class TrackTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final activeBg =
-        isDark ? SonoraColors.accentSoftDark : SonoraColors.accentSoftLight;
+    final tokens = SonoraThemeExtension.of(context);
+    final accent = theme.colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       child: Material(
-        color: isActive ? activeBg : Colors.transparent,
+        color: isActive ? tokens.accentSoft : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
               children: [
                 Stack(
@@ -60,7 +59,7 @@ class TrackTile extends StatelessWidget {
                         width: 50,
                         height: 50,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.36),
+                          color: Colors.black.withValues(alpha: 0.38),
                           borderRadius: BorderRadius.circular(13),
                         ),
                         child: Icon(
@@ -83,9 +82,7 @@ class TrackTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          color: isActive
-                              ? SonoraColors.accent
-                              : theme.colorScheme.onSurface,
+                          color: isActive ? accent : tokens.textPrimary,
                           fontWeight:
                               isActive ? FontWeight.w700 : FontWeight.w600,
                         ),
@@ -104,7 +101,7 @@ class TrackTile extends StatelessWidget {
                   icon: Icon(
                     Icons.more_vert_rounded,
                     size: 20,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: tokens.textSecondary,
                   ),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _showTrackOptions(context),
@@ -179,7 +176,7 @@ class TrackTile extends StatelessWidget {
                     isFav
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: isFav ? SonoraColors.accent : null,
+                    color: isFav ? theme.colorScheme.primary : null,
                   ),
                   title: Text(
                     isFav ? 'Quitar de Favoritas' : 'Añadir a Favoritas',

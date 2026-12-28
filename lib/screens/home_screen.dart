@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
+import '../services/artwork_cache_service.dart';
 import '../services/audio_controller.dart';
 import '../services/library_service.dart';
+import '../services/lyrics_service.dart';
 import '../services/permission_service.dart';
 import '../services/settings_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_brand_header.dart';
 import '../widgets/mini_player.dart';
 import 'now_playing_screen.dart';
 import 'settings_screen.dart';
@@ -20,12 +23,18 @@ class HomeScreen extends StatefulWidget {
     required this.settingsService,
     required this.libraryService,
     required this.audioController,
+    required this.artworkCacheService,
+    required this.lyricsService,
+    required this.supportsDynamicSystemColor,
   });
 
   final PermissionService permissionService;
   final SettingsService settingsService;
   final LibraryService libraryService;
   final AudioController audioController;
+  final ArtworkCacheService artworkCacheService;
+  final LyricsService lyricsService;
+  final bool supportsDynamicSystemColor;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -131,66 +140,52 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = SonoraThemeExtension.of(context);
+    final accent = theme.colorScheme.primary;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: _checkingPermission
-            ? const Center(
-                child: CircularProgressIndicator(color: SonoraColors.accent),
+            ? Center(
+                child: CircularProgressIndicator(color: accent),
               )
             : !_hasPermission
-                ? _buildPermissionView(theme)
+                ? _buildPermissionView(theme, tokens)
                 : Stack(
                     children: [
                       Column(
                         children: [
-                          // Cabecera limpia
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 10, 12, 6),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: const BoxDecoration(
-                                    color: SonoraColors.accent,
-                                    shape: BoxShape.circle,
-                                  ),
+                          // Cabecera de marca preparada para Fase 2
+                          AppBrandHeader(
+                            trailing: [
+                              IconButton(
+                                onPressed: _toggleSearch,
+                                icon: Icon(
+                                  _searchVisible
+                                      ? Icons.close_rounded
+                                      : Icons.search_rounded,
                                 ),
-                                const SizedBox(width: 9),
-                                Text(
-                                  'Sonora',
-                                  style: theme.textTheme.headlineMedium,
-                                ),
-                                const Spacer(),
-                                IconButton(
-                                  onPressed: _toggleSearch,
-                                  icon: Icon(
-                                    _searchVisible
-                                        ? Icons.close_rounded
-                                        : Icons.search_rounded,
-                                  ),
-                                  tooltip: 'Buscar',
-                                ),
-                                IconButton(
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => SettingsScreen(
-                                          settingsService:
-                                              widget.settingsService,
-                                          libraryService: widget.libraryService,
-                                        ),
+                                tooltip: 'Buscar',
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => SettingsScreen(
+                                        settingsService: widget.settingsService,
+                                        libraryService: widget.libraryService,
+                                        audioController: widget.audioController,
+                                        supportsDynamicSystemColor:
+                                            widget.supportsDynamicSystemColor,
                                       ),
-                                    );
-                                  },
-                                  icon: const Icon(Icons.tune_rounded),
-                                  tooltip: 'Ajustes y escáner',
-                                ),
-                              ],
-                            ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.tune_rounded),
+                                tooltip: 'Configuración',
+                              ),
+                            ],
                           ),
 
                           // Buscador rápido animado
@@ -205,8 +200,9 @@ class _HomeScreenState extends State<HomeScreen>
                               child: TextField(
                                 controller: _searchController,
                                 autofocus: _searchVisible,
-                                onChanged: (val) =>
-                                    setState(() => _query = val.trim().toLowerCase()),
+                                onChanged: (val) => setState(
+                                  () => _query = val.trim().toLowerCase(),
+                                ),
                                 decoration: InputDecoration(
                                   hintText:
                                       'Buscar canción, artista, álbum o carpeta...',
@@ -233,9 +229,7 @@ class _HomeScreenState extends State<HomeScreen>
                               height: 44,
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: isDark
-                                    ? SonoraColors.darkSurfaceVariant
-                                    : SonoraColors.lightSurfaceVariant,
+                                color: tokens.surfacePill,
                                 borderRadius: BorderRadius.circular(15),
                               ),
                               child: TabBar(
@@ -243,14 +237,11 @@ class _HomeScreenState extends State<HomeScreen>
                                 dividerColor: Colors.transparent,
                                 indicatorSize: TabBarIndicatorSize.tab,
                                 indicator: BoxDecoration(
-                                  color: isDark
-                                      ? SonoraColors.darkCard
-                                      : SonoraColors.lightCard,
+                                  color: tokens.surfaceCard,
                                   borderRadius: BorderRadius.circular(11),
                                 ),
-                                labelColor: SonoraColors.accent,
-                                unselectedLabelColor:
-                                    theme.colorScheme.onSurfaceVariant,
+                                labelColor: accent,
+                                unselectedLabelColor: tokens.textSecondary,
                                 labelStyle: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -280,9 +271,9 @@ class _HomeScreenState extends State<HomeScreen>
                               builder: (context, _) {
                                 if (widget.libraryService.isScanning &&
                                     !widget.libraryService.hasScannedOnce) {
-                                  return const Center(
+                                  return Center(
                                     child: CircularProgressIndicator(
-                                      color: SonoraColors.accent,
+                                      color: accent,
                                     ),
                                   );
                                 }
@@ -348,17 +339,26 @@ class _HomeScreenState extends State<HomeScreen>
                                       folders: filteredFolders,
                                       audioController: widget.audioController,
                                       settingsService: widget.settingsService,
+                                      artworkCacheService:
+                                          widget.artworkCacheService,
+                                      lyricsService: widget.lyricsService,
                                     ),
                                     AlbumsTab(
                                       albums: filteredAlbums,
                                       audioController: widget.audioController,
                                       settingsService: widget.settingsService,
+                                      artworkCacheService:
+                                          widget.artworkCacheService,
+                                      lyricsService: widget.lyricsService,
                                     ),
                                     PlaylistsTab(
                                       playlists: filteredPlaylists,
                                       libraryService: widget.libraryService,
                                       audioController: widget.audioController,
                                       settingsService: widget.settingsService,
+                                      artworkCacheService:
+                                          widget.artworkCacheService,
+                                      lyricsService: widget.lyricsService,
                                     ),
                                   ],
                                 );
@@ -368,16 +368,19 @@ class _HomeScreenState extends State<HomeScreen>
                         ],
                       ),
 
-                      // Mini-reproductor flotante en la parte inferior
+                      // Mini-reproductor flotante
                       Align(
                         alignment: Alignment.bottomCenter,
                         child: MiniPlayer(
                           audioController: widget.audioController,
                           settingsService: widget.settingsService,
+                          artworkCacheService: widget.artworkCacheService,
                           onExpand: () => NowPlayingScreen.open(
                             context,
                             audioController: widget.audioController,
                             settingsService: widget.settingsService,
+                            artworkCacheService: widget.artworkCacheService,
+                            lyricsService: widget.lyricsService,
                           ),
                         ),
                       ),
@@ -387,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildPermissionView(ThemeData theme) {
+  Widget _buildPermissionView(ThemeData theme, SonoraThemeExtension tokens) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -398,12 +401,12 @@ class _HomeScreenState extends State<HomeScreen>
               width: 78,
               height: 78,
               decoration: BoxDecoration(
-                color: SonoraColors.accent.withValues(alpha: 0.14),
+                color: tokens.accentSoft,
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.library_music_rounded,
-                color: SonoraColors.accent,
+                color: theme.colorScheme.primary,
                 size: 38,
               ),
             ),
@@ -424,17 +427,6 @@ class _HomeScreenState extends State<HomeScreen>
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _requestPermissionAgain,
-              style: FilledButton.styleFrom(
-                backgroundColor: SonoraColors.accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 14,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
               icon: Icon(
                 _permanentlyDenied
                     ? Icons.settings_rounded

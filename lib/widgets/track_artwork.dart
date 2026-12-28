@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
-import '../core/theme/app_theme.dart';
+import '../theme/app_theme.dart';
 
 class TrackArtwork extends StatelessWidget {
   const TrackArtwork({
@@ -22,17 +22,14 @@ class TrackArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark
-        ? SonoraColors.darkSurfaceVariant
-        : SonoraColors.lightSurfaceVariant;
-    final iconColor = SonoraColors.accent.withValues(alpha: isDark ? 0.85 : 0.78);
+    final tokens = SonoraThemeExtension.of(context);
+    final iconColor = theme.colorScheme.primary.withValues(alpha: 0.82);
 
     final fallback = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: bgColor,
+        color: tokens.surfacePill,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       alignment: Alignment.center,
@@ -59,7 +56,7 @@ class TrackArtwork extends StatelessWidget {
             artworkFit: BoxFit.cover,
             artworkBorder: BorderRadius.circular(borderRadius),
             artworkQuality: FilterQuality.low,
-            size: highRes ? 480 : 160,
+            size: highRes ? 440 : 150,
             quality: highRes ? 75 : 50,
             keepOldArtwork: true,
             nullArtworkWidget: fallback,

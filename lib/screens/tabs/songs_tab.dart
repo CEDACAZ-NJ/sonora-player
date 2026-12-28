@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/track.dart';
 import '../../services/audio_controller.dart';
 import '../../services/settings_service.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/track_tile.dart';
 
 class SongsTab extends StatelessWidget {
@@ -24,11 +24,12 @@ class SongsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = SonoraThemeExtension.of(context);
+    final accent = theme.colorScheme.primary;
 
     if (tracks.isEmpty) {
       return RefreshIndicator(
-        color: SonoraColors.accent,
+        color: accent,
         onRefresh: onRefresh,
         child: ListView(
           children: [
@@ -36,7 +37,7 @@ class SongsTab extends StatelessWidget {
             Icon(
               Icons.music_off_rounded,
               size: 54,
-              color: theme.colorScheme.onSurfaceVariant,
+              color: tokens.textSecondary,
             ),
             const SizedBox(height: 14),
             Center(
@@ -62,7 +63,7 @@ class SongsTab extends StatelessWidget {
     final currentTrackId = audioController.currentTrack?.id;
 
     return RefreshIndicator(
-      color: SonoraColors.accent,
+      color: accent,
       onRefresh: onRefresh,
       child: ListView.builder(
         padding: EdgeInsets.only(
@@ -74,66 +75,58 @@ class SongsTab extends StatelessWidget {
           if (index == 0) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => audioController.playTracks(
-                        tracks,
-                        shuffle: true,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
+              child: Material(
+                color: tokens.surfaceCard,
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  onTap: () => audioController.playTracks(
+                    tracks,
+                    shuffle: true,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.shuffle_rounded,
+                            color: theme.colorScheme.onPrimary,
+                            size: 19,
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? SonoraColors.darkCard
-                              : SonoraColors.lightCard,
-                          borderRadius: BorderRadius.circular(16),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Reproducción aleatoria',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: const BoxDecoration(
-                                color: SonoraColors.accent,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.shuffle_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: 11),
-                            Expanded(
-                              child: Text(
-                                'Reproducción aleatoria',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              Formatters.pluralize(
-                                tracks.length,
-                                'pista',
-                                'pistas',
-                              ),
-                              style: theme.textTheme.labelMedium,
-                            ),
-                          ],
+                        Text(
+                          Formatters.pluralize(
+                            tracks.length,
+                            'pista',
+                            'pistas',
+                          ),
+                          style: theme.textTheme.labelMedium,
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             );
           }

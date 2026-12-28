@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/user_playlist.dart';
+import '../../services/artwork_cache_service.dart';
 import '../../services/audio_controller.dart';
 import '../../services/library_service.dart';
+import '../../services/lyrics_service.dart';
 import '../../services/settings_service.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/playlist_sheets.dart';
 import '../collection_tracks_screen.dart';
 
@@ -16,17 +18,22 @@ class PlaylistsTab extends StatelessWidget {
     required this.libraryService,
     required this.audioController,
     required this.settingsService,
+    required this.artworkCacheService,
+    required this.lyricsService,
   });
 
   final List<UserPlaylist> playlists;
   final LibraryService libraryService;
   final AudioController audioController;
   final SettingsService settingsService;
+  final ArtworkCacheService artworkCacheService;
+  final LyricsService lyricsService;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = SonoraThemeExtension.of(context);
+    final accent = theme.colorScheme.primary;
     final favorites = libraryService.favoriteTracks;
 
     return ListView(
@@ -39,7 +46,7 @@ class PlaylistsTab extends StatelessWidget {
       children: [
         // Lista integrada de Favoritas
         Material(
-          color: isDark ? SonoraColors.darkCard : SonoraColors.lightCard,
+          color: tokens.surfaceCard,
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
@@ -52,6 +59,8 @@ class PlaylistsTab extends StatelessWidget {
                     tracksProvider: () => libraryService.favoriteTracks,
                     audioController: audioController,
                     settingsService: settingsService,
+                    artworkCacheService: artworkCacheService,
+                    lyricsService: lyricsService,
                     fallbackIcon: Icons.favorite_rounded,
                   ),
                 ),
@@ -65,12 +74,12 @@ class PlaylistsTab extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: SonoraColors.accent,
+                      color: accent,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.favorite_rounded,
-                      color: Colors.white,
+                      color: theme.colorScheme.onPrimary,
                       size: 24,
                     ),
                   ),
@@ -94,7 +103,7 @@ class PlaylistsTab extends StatelessWidget {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: tokens.textSecondary,
                   ),
                 ],
               ),
@@ -111,7 +120,7 @@ class PlaylistsTab extends StatelessWidget {
                 'TUS LISTAS',
                 style: theme.textTheme.labelMedium?.copyWith(
                   letterSpacing: 0.9,
-                  color: SonoraColors.accent,
+                  color: accent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -133,7 +142,7 @@ class PlaylistsTab extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: isDark ? SonoraColors.darkCard : SonoraColors.lightCard,
+              color: tokens.surfaceCard,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Column(
@@ -141,7 +150,7 @@ class PlaylistsTab extends StatelessWidget {
                 Icon(
                   Icons.queue_music_rounded,
                   size: 40,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: tokens.textSecondary,
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -164,7 +173,7 @@ class PlaylistsTab extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Material(
-                color: isDark ? SonoraColors.darkCard : SonoraColors.lightCard,
+                color: tokens.surfaceCard,
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
@@ -184,6 +193,8 @@ class PlaylistsTab extends StatelessWidget {
                           },
                           audioController: audioController,
                           settingsService: settingsService,
+                          artworkCacheService: artworkCacheService,
+                          lyricsService: lyricsService,
                           artworkSongId:
                               resolved.isNotEmpty ? resolved.first.id : null,
                           fallbackIcon: Icons.queue_music_rounded,
@@ -199,12 +210,12 @@ class PlaylistsTab extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: SonoraColors.accent.withValues(alpha: 0.14),
+                            color: tokens.accentSoft,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.queue_music_rounded,
-                            color: SonoraColors.accent,
+                            color: accent,
                             size: 24,
                           ),
                         ),

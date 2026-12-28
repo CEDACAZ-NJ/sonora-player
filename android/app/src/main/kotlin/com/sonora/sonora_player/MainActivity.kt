@@ -7,7 +7,7 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Extiende [AudioServiceActivity] para compartir el motor Flutter con el servicio
- * en segundo plano de `just_audio_background`, evitando cierres al apagar pantalla
+ * en primer plano de `audio_service`, evitando cierres al apagar pantalla
  * o cambiar de aplicación.
  */
 class MainActivity : AudioServiceActivity() {
@@ -21,6 +21,20 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getSdkInt" -> result.success(Build.VERSION.SDK_INT)
+                    "getSystemAccentColor" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            try {
+                                val accent = applicationContext.getColor(
+                                    android.R.color.system_accent1_500
+                                )
+                                result.success(accent)
+                            } catch (_: Exception) {
+                                result.success(null)
+                            }
+                        } else {
+                            result.success(null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

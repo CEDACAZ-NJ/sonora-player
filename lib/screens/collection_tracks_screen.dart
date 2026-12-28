@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
 import '../models/track.dart';
+import '../services/artwork_cache_service.dart';
 import '../services/audio_controller.dart';
+import '../services/lyrics_service.dart';
 import '../services/settings_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/track_artwork.dart';
 import '../widgets/track_tile.dart';
@@ -18,6 +20,8 @@ class CollectionTracksScreen extends StatelessWidget {
     required this.tracksProvider,
     required this.audioController,
     required this.settingsService,
+    required this.artworkCacheService,
+    required this.lyricsService,
     this.artworkSongId,
     this.fallbackIcon = Icons.folder_rounded,
     this.playlistId,
@@ -28,6 +32,8 @@ class CollectionTracksScreen extends StatelessWidget {
   final List<Track> Function() tracksProvider;
   final AudioController audioController;
   final SettingsService settingsService;
+  final ArtworkCacheService artworkCacheService;
+  final LyricsService lyricsService;
   final int? artworkSongId;
   final IconData fallbackIcon;
   final String? playlistId;
@@ -35,7 +41,7 @@ class CollectionTracksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = SonoraThemeExtension.of(context);
 
     return ListenableBuilder(
       listenable: Listenable.merge([audioController, settingsService]),
@@ -59,7 +65,7 @@ class CollectionTracksScreen extends StatelessWidget {
                         Icon(
                           fallbackIcon,
                           size: 52,
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: tokens.textSecondary,
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -84,9 +90,7 @@ class CollectionTracksScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? SonoraColors.darkCard
-                                : SonoraColors.lightCard,
+                            color: tokens.surfaceCard,
                             borderRadius: BorderRadius.circular(22),
                           ),
                           child: Column(
@@ -104,13 +108,12 @@ class CollectionTracksScreen extends StatelessWidget {
                                       width: 64,
                                       height: 64,
                                       decoration: BoxDecoration(
-                                        color: SonoraColors.accent
-                                            .withValues(alpha: 0.14),
+                                        color: tokens.accentSoft,
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Icon(
                                         fallbackIcon,
-                                        color: SonoraColors.accent,
+                                        color: theme.colorScheme.primary,
                                         size: 30,
                                       ),
                                     ),
@@ -145,18 +148,8 @@ class CollectionTracksScreen extends StatelessWidget {
                                     child: FilledButton.icon(
                                       onPressed: () => audioController
                                           .playTracks(tracks, shuffle: false),
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: SonoraColors.accent,
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                        ),
-                                      ),
-                                      icon: const Icon(Icons.play_arrow_rounded),
+                                      icon:
+                                          const Icon(Icons.play_arrow_rounded),
                                       label: const Text('Reproducir'),
                                     ),
                                   ),
@@ -165,15 +158,6 @@ class CollectionTracksScreen extends StatelessWidget {
                                     child: OutlinedButton.icon(
                                       onPressed: () => audioController
                                           .playTracks(tracks, shuffle: true),
-                                      style: OutlinedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                        ),
-                                      ),
                                       icon: const Icon(Icons.shuffle_rounded),
                                       label: const Text('Aleatorio'),
                                     ),
@@ -211,10 +195,13 @@ class CollectionTracksScreen extends StatelessWidget {
                 child: MiniPlayer(
                   audioController: audioController,
                   settingsService: settingsService,
+                  artworkCacheService: artworkCacheService,
                   onExpand: () => NowPlayingScreen.open(
                     context,
                     audioController: audioController,
                     settingsService: settingsService,
+                    artworkCacheService: artworkCacheService,
+                    lyricsService: lyricsService,
                   ),
                 ),
               ),

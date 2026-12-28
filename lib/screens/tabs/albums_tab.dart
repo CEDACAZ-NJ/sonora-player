@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/music_album.dart';
+import '../../services/artwork_cache_service.dart';
 import '../../services/audio_controller.dart';
+import '../../services/lyrics_service.dart';
 import '../../services/settings_service.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/track_artwork.dart';
 import '../collection_tracks_screen.dart';
 
@@ -14,16 +16,20 @@ class AlbumsTab extends StatelessWidget {
     required this.albums,
     required this.audioController,
     required this.settingsService,
+    required this.artworkCacheService,
+    required this.lyricsService,
   });
 
   final List<MusicAlbum> albums;
   final AudioController audioController;
   final SettingsService settingsService;
+  final ArtworkCacheService artworkCacheService;
+  final LyricsService lyricsService;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = SonoraThemeExtension.of(context);
 
     if (albums.isEmpty) {
       return Center(
@@ -35,7 +41,7 @@ class AlbumsTab extends StatelessWidget {
               Icon(
                 Icons.album_outlined,
                 size: 52,
-                color: theme.colorScheme.onSurfaceVariant,
+                color: tokens.textSecondary,
               ),
               const SizedBox(height: 12),
               Text(
@@ -65,7 +71,7 @@ class AlbumsTab extends StatelessWidget {
       itemBuilder: (context, index) {
         final album = albums[index];
         return Material(
-          color: isDark ? SonoraColors.darkCard : SonoraColors.lightCard,
+          color: tokens.surfaceCard,
           borderRadius: BorderRadius.circular(20),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -78,6 +84,8 @@ class AlbumsTab extends StatelessWidget {
                     tracksProvider: () => album.tracks,
                     audioController: audioController,
                     settingsService: settingsService,
+                    artworkCacheService: artworkCacheService,
+                    lyricsService: lyricsService,
                     artworkSongId: album.artworkSongId,
                     fallbackIcon: Icons.album_rounded,
                   ),
@@ -92,9 +100,10 @@ class AlbumsTab extends StatelessWidget {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final artSize = constraints.maxWidth < constraints.maxHeight
-                            ? constraints.maxWidth
-                            : constraints.maxHeight;
+                        final artSize =
+                            constraints.maxWidth < constraints.maxHeight
+                                ? constraints.maxWidth
+                                : constraints.maxHeight;
                         return Center(
                           child: TrackArtwork(
                             id: album.artworkSongId ?? 0,
@@ -117,7 +126,8 @@ class AlbumsTab extends StatelessWidget {
                     '${album.artist} · ${Formatters.pluralize(album.trackCount, 'pista', 'pistas')}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12.5),
+                    style:
+                        theme.textTheme.bodyMedium?.copyWith(fontSize: 12.5),
                   ),
                 ],
               ),

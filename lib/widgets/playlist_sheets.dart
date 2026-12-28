@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
 import '../models/track.dart';
 import '../services/settings_service.dart';
+import '../theme/app_theme.dart';
 
 Future<void> showCreatePlaylistDialog(
   BuildContext context, {
@@ -96,7 +96,10 @@ Future<void> showAddToPlaylistSheet(
         child: ListenableBuilder(
           listenable: settingsService,
           builder: (context, _) {
+            final theme = Theme.of(context);
+            final tokens = SonoraThemeExtension.of(context);
             final playlists = settingsService.playlists;
+
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Column(
@@ -109,7 +112,7 @@ Future<void> showAddToPlaylistSheet(
                         Expanded(
                           child: Text(
                             'Añadir a lista',
-                            style: Theme.of(context).textTheme.titleLarge,
+                            style: theme.textTheme.titleLarge,
                           ),
                         ),
                         TextButton.icon(
@@ -136,7 +139,7 @@ Future<void> showAddToPlaylistSheet(
                       child: Text(
                         'Aún no tienes listas personalizadas. Crea una nueva para organizar tu música.',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: theme.textTheme.bodyMedium,
                       ),
                     )
                   else
@@ -152,12 +155,12 @@ Future<void> showAddToPlaylistSheet(
                               width: 42,
                               height: 42,
                               decoration: BoxDecoration(
-                                color: SonoraColors.accent.withValues(alpha: 0.14),
+                                color: tokens.accentSoft,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.queue_music_rounded,
-                                color: SonoraColors.accent,
+                                color: theme.colorScheme.primary,
                               ),
                             ),
                             title: Text(pl.name),
@@ -169,9 +172,9 @@ Future<void> showAddToPlaylistSheet(
                               ),
                             ),
                             trailing: alreadyAdded
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check_rounded,
-                                    color: SonoraColors.accent,
+                                    color: theme.colorScheme.primary,
                                   )
                                 : null,
                             onTap: () async {
